@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kharagpur Town Police - Crime Alert App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for notification sound -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fff7ed;
+            font-size: 16px;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        body.night-mode {
+            background-color: #1c0b02;
+            color: #ffedd5;
+        }
+        body.night-mode header {
+            background-color: #9a3412;
+        }
+        body.night-mode main section > div,
+        body.night-mode #adminLoginCard,
+        body.night-mode #alertsContainer > div,
+        body.night-mode #successModal > div,
+        body.night-mode #assignModal > div,
+        body.night-mode footer {
+            background-color: #2a1205 !important;
+            color: #ffedd5 !important;
+            border-color: #9a3412 !important;
+        }
+        body.night-mode #adminView .bg-white,
+        body.night-mode #adminView .bg-slate-50,
+        body.night-mode #adminView .bg-slate-100,
+        body.night-mode #adminView .bg-red-50,
+        body.night-mode #adminView .bg-blue-50,
+        body.night-mode #adminView .bg-emerald-50 {
+            background-color: #3b1907 !important;
+            color: #ffedd5 !important;
+            border-color: #c2410c !important;
+        }
+        body.night-mode #adminView .text-slate-900,
+        body.night-mode #adminView .text-slate-800,
+        body.night-mode #adminView .text-slate-700,
+        body.night-mode #adminView .text-blue-900,
+        body.night-mode #adminView .text-red-800,
+        body.night-mode #adminView .text-red-700,
+        body.night-mode #adminView .text-emerald-800,
+        body.night-mode #adminView .text-emerald-700 {
+            color: #ffedd5 !important;
+        }
+        body.night-mode #adminView .text-slate-600,
+        body.night-mode #adminView .text-slate-500,
+        body.night-mode #adminView .text-slate-400 {
+            color: #fed7aa !important;
+        }
+        body.night-mode #adminView .bg-amber-100 {
+            background-color: #7c2d12 !important;
+            color: #fde68a !important;
+        }
+        body.night-mode #adminView .bg-red-100 {
+            background-color: #7f1d1d !important;
+            color: #fecaca !important;
+        }
+        body.night-mode #adminView .bg-blue-100 {
+            background-color: #1e3a8a !important;
+            color: #bfdbfe !important;
+        }
+        body.night-mode #adminView .bg-emerald-100 {
+            background-color: #064e3b !important;
+            color: #a7f3d0 !important;
+        }
+        body.night-mode #reportFormCard,
+        body.night-mode #reportFormCard .bg-white,
+        body.night-mode #reportFormCard .bg-slate-50 {
+            background-color: #3b1907 !important;
+            color: #ffedd5 !important;
+            border-color: #c2410c !important;
+        }
+        body.night-mode #reportFormCard h2,
+        body.night-mode #reportFormCard label,
+        body.night-mode #reportFormCard .text-slate-900,
+        body.night-mode #reportFormCard .text-slate-800,
+        body.night-mode #reportFormCard .text-slate-700 {
+            color: #fff7ed !important;
+        }
+        body.night-mode #reportFormCard .text-slate-600,
+        body.night-mode #reportFormCard .text-slate-500,
+        body.night-mode #reportFormCard .text-slate-400 {
+            color: #fed7aa !important;
+        }
+        body.night-mode #quickLinksMenu,
+        body.night-mode #emergencyContactsMenu {
+            background-color: #2a1205 !important;
+            border-color: #ea580c !important;
+        }
+        .rgb-panel-border {
+            position: relative;
+            border: 7px solid transparent !important;
+            background:
+                linear-gradient(var(--panel-bg, #fff7ed), var(--panel-bg, #fff7ed)) padding-box,
+                linear-gradient(90deg, #991b1b, #c2410c, #b45309, #065f46, #1e40af, #6b21a8, #991b1b) border-box !important;
+            background-size: 100% 100%, 300% 100% !important;
+            animation: rgb-flow-line 2.4s linear infinite, rgb-blink-border 2.4s linear infinite;
+        }
+        body.night-mode .rgb-panel-border {
+            --panel-bg: #2a1205;
+        }
+        .rgb-line-thick {
+            border: 5px solid transparent !important;
+            background:
+                linear-gradient(#ffffff, #ffffff) padding-box,
+                linear-gradient(90deg, #991b1b, #c2410c, #b45309, #065f46, #1e40af, #6b21a8, #991b1b) border-box !important;
+            background-size: 100% 100%, 300% 100% !important;
+            animation: rgb-flow-line 2.4s linear infinite;
+        }
+        body.night-mode .rgb-line-thick {
+            background:
+                linear-gradient(#3b1907, #3b1907) padding-box,
+                linear-gradient(90deg, #991b1b, #c2410c, #b45309, #065f46, #1e40af, #6b21a8, #991b1b) border-box !important;
+            background-size: 100% 100%, 300% 100% !important;
+            animation: rgb-flow-line 2.4s linear infinite;
+        }
+        @keyframes rgb-flow-line {
+            0% {
+                background-position: 0 0, 0% 50%;
+            }
+            100% {
+                background-position: 0 0, 300% 50%;
+            }
+        }
+        @keyframes rgb-blink-border {
+            0% {
+                box-shadow: 0 0 24px rgba(153, 27, 27, 0.95), inset 0 0 12px rgba(153, 27, 27, 0.45);
+            }
+            20% {
+                box-shadow: 0 0 24px rgba(194, 65, 12, 0.95), inset 0 0 12px rgba(194, 65, 12, 0.45);
+            }
+            40% {
+                box-shadow: 0 0 24px rgba(180, 83, 9, 0.95), inset 0 0 12px rgba(180, 83, 9, 0.45);
+            }
+            60% {
+                box-shadow: 0 0 24px rgba(6, 95, 70, 0.95), inset 0 0 12px rgba(6, 95, 70, 0.45);
+            }
+            80% {
+                box-shadow: 0 0 26px rgba(30, 64, 175, 0.98), inset 0 0 12px rgba(30, 64, 175, 0.48);
+            }
+            100% {
+                box-shadow: 0 0 26px rgba(107, 33, 168, 0.95), inset 0 0 12px rgba(107, 33, 168, 0.45);
+            }
+        }
+        body.night-mode #quickLinksMenu a,
+        body.night-mode #quickLinksMenu button,
+        body.night-mode #emergencyContactsMenu a {
+            color: #ffedd5 !important;
+        }
+        body.night-mode input,
+        body.night-mode select,
+        body.night-mode textarea {
+            background-color: #3b1907 !important;
+            color: #fff7ed !important;
+            border-color: #c2410c !important;
+        }
+        .pulse-badge {
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .heartbeat-alert {
+            animation: heartbeat 0.9s ease-in-out infinite;
+        }
+        @keyframes heartbeat {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.8); }
+            14% { transform: scale(1.03); box-shadow: 0 0 20px 6px rgba(220, 38, 38, 0.5); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.025); box-shadow: 0 0 20px 8px rgba(220, 38, 38, 0.4); }
+            70% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-green-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-slate-900 text-green-400 flex items-center justify-center font-bold text-2xl shadow-md">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg sm:text-xl leading-tight tracking-wide text-white">Kharagpur Town Police Station</h1>
+                        <p class="text-xs sm:text-sm text-green-100 font-medium">Instant Crime Alert & Control Room</p>
+                    </div>
+                </div>
+                <!-- Sound Status Pill (Mobile) -->
+                <button id="soundToggleMobile" class="sm:hidden text-sm bg-slate-900 text-white border border-slate-700 px-3.5 py-2 rounded-full flex items-center gap-1.5 font-medium">
+                    <i class="fa-solid fa-volume-high text-green-400"></i> <span>Sound ON</span>
+                </button>
+            </div>
+
+            <!-- Mode Switcher Tabs -->
+            <div class="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
+                <!-- Night / Day Toggle Button -->
+                <button id="themeToggleBtn" onclick="toggleNightDay()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-orange-400/50 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-moon"></i> <span id="themeToggleLabel">Night</span>
+                </button>
+                <!-- Language Switcher -->
+                <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700 text-xs sm:text-sm font-semibold">
+                    <button id="langEn" onclick="setLanguage('en')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-900 transition">EN</button>
+                    <button id="langBn" onclick="setLanguage('bn')" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">বাংলা</button>
+                    <button id="langHi" onclick="setLanguage('hi')" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition">हिन्दी</button>
+                </div>
+                <div class="flex items-center bg-slate-800 p-1.5 rounded-xl flex-1 sm:flex-none">
+                    <button id="tabPublic" onclick="switchView('public')" class="flex-1 sm:flex-none px-5 py-2.5 rounded-lg text-base font-semibold transition-all bg-blue-600 text-white shadow">
+                        <i class="fa-solid fa-mobile-screen mr-1.5"></i> <span id="lblTabPublic">Public App</span>
+                    </button>
+                    <button id="tabAdmin" onclick="switchView('admin')" class="flex-1 sm:flex-none px-5 py-2.5 rounded-lg text-base font-semibold transition-all text-slate-300 hover:text-white flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-desktop"></i> <span id="lblTabAdmin">Admin Panel</span>
+                        <span id="unreadBadge" class="hidden bg-red-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full pulse-badge">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- Custom Toast Notification Box (No alert()) -->
+        <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-md w-full bg-slate-900 text-white p-5 rounded-2xl shadow-2xl border-l-4 border-emerald-500 transition-all">
+            <div class="flex items-start gap-3">
+                <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-2xl mt-0.5"></i>
+                <div class="flex-1">
+                    <h4 id="toastTitle" class="font-bold text-base">Success</h4>
+                    <p id="toastMessage" class="text-sm text-slate-200 mt-1">Message sent.</p>
+                </div>
+                <button onclick="hideToast()" class="text-slate-400 hover:text-white text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== PUBLIC VIEW ==================== -->
+        <section id="publicView" class="space-y-6 bg-orange-50/90 p-3 sm:p-5 rounded-3xl rgb-panel-border">
+            <!-- Heartbeat Emergency Alert Banner (PS Head Broadcast - Top under Header) -->
+            <div id="publicBroadcastBanner" class="hidden heartbeat-alert bg-gradient-to-r from-red-700 via-red-600 to-rose-700 text-white rounded-2xl p-5 sm:p-6 shadow-2xl border-2 border-red-300">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                        <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-heart-pulse text-amber-300"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="bg-amber-400 text-slate-900 text-xs font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                                    <i class="fa-solid fa-bullhorn mr-1"></i> PS HEAD EMERGENCY ALERT
+                                </span>
+                                <span id="publicBroadcastTime" class="text-xs text-red-100 font-medium"></span>
+                            </div>
+                            <p id="publicBroadcastText" class="text-lg sm:text-xl font-extrabold mt-1.5 leading-snug whitespace-pre-line break-words hidden"></p>
+                            <p id="publicBroadcastPrompt" class="text-sm sm:text-base font-bold mt-1.5 text-amber-100">
+                                <i class="fa-solid fa-lock mr-1"></i> Naya emergency alert aaya hai! Message dekhne ke liye "Accept & Read" dabayein.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button id="acceptBroadcastBtn" onclick="acceptPublicBroadcast()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
+                            <i class="fa-solid fa-check-double"></i> Accept & Read Alert
+                        </button>
+                        <button onclick="playPublicBroadcastAlarm()" class="bg-white text-red-700 hover:bg-red-50 font-bold text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-2">
+                            <i class="fa-solid fa-volume-high"></i> Play Alarm
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Blue Hero Banner Box -->
+            <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white rounded-2xl p-6 sm:p-7 shadow-lg">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <span id="lblLiveBadge" class="inline-flex items-center gap-2 bg-white/15 border border-white/25 text-blue-50 text-xs sm:text-sm font-bold px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-circle text-[9px] text-emerald-300 animate-pulse"></i> Live 24x7 Control Room
+                        </span>
+                        <h2 id="lblBannerTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Report Crime Information Instantly</h2>
+                        <p id="lblBannerSub" class="text-blue-100 text-sm sm:text-base max-w-2xl">One message from you can help prevent a major crime in Kharagpur.</p>
+                    </div>
+                    <button onclick="showInstallTip()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-4 py-2.5 rounded-xl shadow flex items-center gap-2 text-sm shrink-0 transition">
+                        <i class="fa-solid fa-download"></i> <span id="lblInstallBtn">Install on Mobile</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Public Action Buttons (Report Toggle + Quick Links Dropdown) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                <!-- Button 1: Open/Close Report Form -->
+                <div class="w-full">
+                    <button onclick="toggleReportForm()" class="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 active:scale-[0.99] text-white font-bold py-4 px-5 rounded-2xl shadow-lg shadow-blue-700/25 transition-all flex items-center justify-between text-lg">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-file-circle-plus text-xl text-amber-300"></i>
+                            <span id="lblReportToggleBtn">Report Form / Submit Crime</span>
+                        </span>
+                        <i id="reportFormArrow" class="fa-solid fa-chevron-down transition-transform duration-200"></i>
+                    </button>
+
+                    <!-- Crime Report Form Card -->
+                    <div id="reportFormCard" class="hidden mt-3 bg-white rounded-2xl shadow-xl rgb-line-thick p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h2 id="lblFormTitle" class="text-lg sm:text-xl font-bold text-slate-900">Report Suspicious Activity / Crime</h2>
+                            <button type="button" onclick="toggleReportForm()" class="text-slate-400 hover:text-slate-700 text-lg">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <form id="reportForm" class="space-y-4">
+                            <div class="grid grid-cols-1 gap-4">
+                                <!-- Crime Type -->
+                                <div>
+                                    <label id="lblCrimeType" class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5">Crime Type *</label>
+                                    <select id="crimeType" required class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50">
+                                        <option value="Suspicious Activity">Suspicious Activity</option>
+                                        <option value="Theft / Chain Snatching">Theft / Chain Snatching</option>
+                                        <option value="Women Safety / Harassment">Women Safety / Harassment</option>
+                                        <option value="Traffic / Road Accident">Traffic / Road Accident</option>
+                                        <option value="Cyber / Fraud Alert">Cyber / Fraud Alert</option>
+                                        <option value="Public Disturbance">Public Disturbance</option>
+                                    </select>
+                                </div>
+
+                                <!-- Area in Kharagpur (Ward 1 to 30) -->
+                                <div>
+                                    <label id="lblCrimeLocation" class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5">Kharagpur Ward No. (1 - 30) *</label>
+                                    <select id="crimeLocation" required class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base font-medium focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50">
+                                        <option value="Ward No. 1">Ward No. 1</option>
+                                        <option value="Ward No. 2">Ward No. 2</option>
+                                        <option value="Ward No. 3">Ward No. 3</option>
+                                        <option value="Ward No. 4">Ward No. 4</option>
+                                        <option value="Ward No. 5">Ward No. 5</option>
+                                        <option value="Ward No. 6">Ward No. 6</option>
+                                        <option value="Ward No. 7">Ward No. 7</option>
+                                        <option value="Ward No. 8">Ward No. 8</option>
+                                        <option value="Ward No. 9">Ward No. 9</option>
+                                        <option value="Ward No. 10">Ward No. 10</option>
+                                        <option value="Ward No. 11">Ward No. 11</option>
+                                        <option value="Ward No. 12">Ward No. 12</option>
+                                        <option value="Ward No. 13">Ward No. 13</option>
+                                        <option value="Ward No. 14">Ward No. 14</option>
+                                        <option value="Ward No. 15">Ward No. 15</option>
+                                        <option value="Ward No. 16">Ward No. 16</option>
+                                        <option value="Ward No. 17">Ward No. 17</option>
+                                        <option value="Ward No. 18">Ward No. 18</option>
+                                        <option value="Ward No. 19">Ward No. 19</option>
+                                        <option value="Ward No. 20">Ward No. 20</option>
+                                        <option value="Ward No. 21">Ward No. 21</option>
+                                        <option value="Ward No. 22">Ward No. 22</option>
+                                        <option value="Ward No. 23">Ward No. 23</option>
+                                        <option value="Ward No. 24">Ward No. 24</option>
+                                        <option value="Ward No. 25">Ward No. 25</option>
+                                        <option value="Ward No. 26">Ward No. 26</option>
+                                        <option value="Ward No. 27">Ward No. 27</option>
+                                        <option value="Ward No. 28">Ward No. 28</option>
+                                        <option value="Ward No. 29">Ward No. 29</option>
+                                        <option value="Ward No. 30">Ward No. 30</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Exact Landmark -->
+                            <div>
+                                <label id="lblCrimeLandmark" class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5">Exact Landmark / Street Name</label>
+                                <input type="text" id="crimeLandmark" placeholder="Jaise: State Bank ke paas, gali number 2..." class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50">
+                            </div>
+
+                            <!-- Message / Details -->
+                            <div>
+                                <label id="lblCrimeMessage" class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5">Message / Crime Details *</label>
+                                <textarea id="crimeMessage" rows="3" required placeholder="Kya ho raha hai, kitne log hain, koi gadi number ho to likhein..." class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50"></textarea>
+                            </div>
+
+                            <!-- Reporter Info & Anonymous Toggle -->
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                                <label class="flex items-center gap-3 cursor-pointer">
+                                    <input type="checkbox" id="isAnonymous" onchange="toggleReporterFields()" class="w-6 h-6 rounded text-blue-600 focus:ring-blue-500 shrink-0">
+                                    <div>
+                                        <span id="lblAnonTitle" class="text-sm sm:text-base font-bold text-slate-800">Mera naam aur number gupt rakhein (Anonymous)</span>
+                                        <p id="lblAnonSub" class="text-xs sm:text-sm text-slate-600">Aapki pehchan kisi ko nahi dikhayi jayegi.</p>
+                                    </div>
+                                </label>
+
+                                <div id="reporterFields" class="grid grid-cols-1 gap-3 pt-1">
+                                    <input type="text" id="reporterName" placeholder="Aapka Naam (Optional)" class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <input type="tel" id="reporterPhone" placeholder="Mobile Number (Optional)" class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" class="w-full bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-lg shadow-red-600/20 transition-all flex items-center justify-center gap-2 text-base sm:text-lg">
+                                <i class="fa-solid fa-paper-plane"></i> <span id="lblSubmitBtn">Kharagpur Police Ko Alert Bhejein</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Button 2: Quick Links Dropdown -->
+                <div class="relative w-full">
+                    <button onclick="toggleQuickLinksDropdown()" class="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white font-bold py-4 px-5 rounded-2xl shadow-lg shadow-blue-700/25 transition-all flex items-center justify-between text-lg">
+                        <span class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-link text-amber-300"></i>
+                            Quick Links & Help
+                        </span>
+                        <i id="dropdownArrow" class="fa-solid fa-chevron-down transition-transform duration-200"></i>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="quickLinksMenu" class="hidden absolute left-0 right-0 mt-2 bg-white rgb-line-thick rounded-2xl shadow-2xl z-30 overflow-hidden divide-y divide-slate-100">
+                        <a href="https://paschimmedinipurpolice.gov.in/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-5 py-3.5 hover:bg-blue-50 text-slate-800 font-semibold transition">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-shield-halved text-blue-700 w-5"></i> SP Paschim Medinipur Police</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+                        </a>
+                        <a href="https://www.sancharsaathi.gov.in/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-5 py-3.5 hover:bg-emerald-50 text-slate-800 font-semibold transition">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-mobile-screen-button text-emerald-600 w-5"></i> Sanchar Saathi Portal</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+                        </a>
+                        <a href="https://wbpolice.gov.in/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-5 py-3.5 hover:bg-indigo-50 text-slate-800 font-semibold transition">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-building-shield text-indigo-600 w-5"></i> West Bengal Police</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+                        </a>
+                        <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-5 py-3.5 hover:bg-red-50 text-slate-800 font-semibold transition">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-laptop-code text-red-600 w-5"></i> National Cyber Crime Portal</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+                        </a>
+                        <a href="https://www.indiapost.gov.in/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-5 py-3.5 hover:bg-amber-50 text-slate-800 font-semibold transition">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-envelope text-amber-600 w-5"></i> India Post / Citizen Services</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+                        </a>
+                        <button onclick="showLocationStatusToast(); toggleQuickLinksDropdown();" class="w-full text-left flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 text-slate-800 font-semibold transition">
+                            <i class="fa-solid fa-location-crosshairs text-blue-600 w-5"></i> Check My IP & Lat/Long
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Emergency Contact Numbers Dropdown Button -->
+            <div class="relative">
+                <button onclick="toggleEmergencyDropdown()" class="w-full bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 hover:from-blue-800 hover:to-indigo-800 text-white font-bold py-4 px-5 rounded-2xl shadow-lg shadow-blue-700/25 transition-all flex items-center justify-between text-lg">
+                    <span class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-phone-volume text-amber-300"></i>
+                        Emergency Contact Numbers (Touch to Call)
+                    </span>
+                    <i id="emergencyDropdownArrow" class="fa-solid fa-chevron-down transition-transform duration-200"></i>
+                </button>
+
+                <!-- Emergency Dropdown Menu -->
+                <div id="emergencyContactsMenu" class="hidden mt-2 bg-white rgb-line-thick rounded-2xl shadow-2xl z-20 overflow-hidden divide-y divide-slate-100">
+                    <a href="tel:100" onclick="dialNumber('100', event)" class="flex items-center justify-between px-5 py-3.5 hover:bg-red-50 text-slate-800 font-semibold transition">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-shield-halved text-red-600 w-5"></i> Police Control Room</span>
+                        <span class="text-red-600 font-bold">100</span>
+                    </a>
+                    <a href="tel:112" onclick="dialNumber('112', event)" class="flex items-center justify-between px-5 py-3.5 hover:bg-red-50 text-slate-800 font-semibold transition">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-triangle-exclamation text-orange-600 w-5"></i> All-in-One Emergency</span>
+                        <span class="text-orange-600 font-bold">112</span>
+                    </a>
+                    <a href="tel:108" onclick="dialNumber('108', event)" class="flex items-center justify-between px-5 py-3.5 hover:bg-emerald-50 text-slate-800 font-semibold transition">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-truck-medical text-emerald-600 w-5"></i> Ambulance</span>
+                        <span class="text-emerald-600 font-bold">108 / 102</span>
+                    </a>
+                    <a href="tel:101" onclick="dialNumber('101', event)" class="flex items-center justify-between px-5 py-3.5 hover:bg-amber-50 text-slate-800 font-semibold transition">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-fire-extinguisher text-amber-600 w-5"></i> Fire Brigade</span>
+                        <span class="text-amber-600 font-bold">101</span>
+                    </a>
+                    <a href="tel:1091" onclick="dialNumber('1091', event)" class="flex items-center justify-between px-5 py-3.5 hover:bg-pink-50 text-slate-800 font-semibold transition">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-person-dress text-pink-600 w-5"></i> Women Helpline</span>
+                        <span class="text-pink-600 font-bold">1091 / 181</span>
+                    </a>
+                    <a href="tel:1098" onclick="dialNumber('1098', event)" class="flex items-center justify-between px-5 py-3.5 hover:bg-blue-50 text-slate-800 font-semibold transition">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-child text-blue-600 w-5"></i> Child Helpline</span>
+                        <span class="text-blue-600 font-bold">1098</span>
+                    </a>
+                    <a href="tel:1930" onclick="dialNumber('1930', event)" class="flex items-center justify-between px-5 py-3.5 hover:bg-indigo-50 text-slate-800 font-semibold transition">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-laptop-code text-indigo-600 w-5"></i> Cyber Crime Helpline</span>
+                        <span class="text-indigo-600 font-bold">1930</span>
+                    </a>
+                    <a href="tel:139" onclick="dialNumber('139', event)" class="flex items-center justify-between px-5 py-3.5 hover:bg-slate-50 text-slate-800 font-semibold transition">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-train text-slate-700 w-5"></i> Railway Helpline</span>
+                        <span class="text-slate-700 font-bold">139</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ADMIN PANEL VIEW ==================== -->
+        <section id="adminView" class="hidden space-y-6 bg-orange-100/80 p-3 sm:p-5 rounded-3xl rgb-panel-border">
+            <!-- Admin Login Card -->
+            <div id="adminLoginCard" class="max-w-md mx-auto bg-white rounded-2xl shadow-md rgb-line-thick p-6 sm:p-8 mt-4">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center text-2xl mx-auto mb-3 shadow">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900">Police Admin Login</h2>
+                    <p class="text-sm sm:text-base text-slate-600 mt-1">Sirf Kharagpur Town Police officers ke liye.</p>
+                </div>
+
+                <form id="adminLoginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5">Officer ID</label>
+                        <input type="text" id="adminIdInput" required placeholder="ID dalein (e.g. kgppolice)" class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50">
+                    </div>
+                    <div>
+                        <label class="block text-sm sm:text-base font-bold text-slate-700 mb-1.5">Password</label>
+                        <input type="password" id="adminPwInput" required placeholder="Password dalein" class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-slate-50">
+                    </div>
+                    <p id="loginErrorMsg" class="hidden text-sm font-semibold text-red-600 bg-red-50 border border-red-200 p-3 rounded-xl">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i> Galat ID ya Password! Dobara try karein.
+                    </p>
+                    <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl shadow transition text-base sm:text-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login Karein
+                    </button>
+                </form>
+
+                <div class="mt-5 p-3 bg-amber-50 border border-amber-200 rounded-xl text-sm text-amber-900 text-center">
+                    <p><strong>PS Head (Admin):</strong> ID: <code class="font-bold">kgppolice</code> | PW: <code class="font-bold">123456</code></p>
+                    <p class="mt-1"><strong>Officers (1-30):</strong> ID: <code class="font-bold">off1</code> se <code class="font-bold">off30</code> | PW: <code class="font-bold">1234</code></p>
+                </div>
+            </div>
+
+            <!-- Admin Dashboard Content -->
+            <div id="adminDashboard" class="hidden space-y-6">
+                <!-- Admin Stats & Controls -->
+                <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 id="adminHeaderTitle" class="text-2xl font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-tower-broadcast text-amber-400"></i> Police Control Room Admin Panel
+                        </h2>
+                        <p id="adminHeaderSubtitle" class="text-slate-300 text-sm sm:text-base mt-1">Naya report aate hi notification sound bajega aur list me upar dikhega.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button id="soundToggleDesktop" onclick="toggleSound()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
+                            <i class="fa-solid fa-volume-high"></i> Sound: ON
+                        </button>
+                        <button onclick="playAlertSound()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
+                            <i class="fa-solid fa-bell"></i> Test Sound
+                        </button>
+                        <button onclick="logoutAdmin()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PS Head Public Broadcast Alert Box -->
+                <div id="adminBroadcastBox" class="bg-red-50 rgb-line-thick rounded-2xl p-5 space-y-3 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h3 class="text-lg font-bold text-red-800 flex items-center gap-2">
+                            <i class="fa-solid fa-bullhorn text-red-600"></i> Send Public Emergency Alert Broadcast
+                        </h3>
+                        <span class="bg-white border border-red-200 text-red-700 text-sm font-bold px-3 py-1 rounded-full self-start">
+                            <i class="fa-solid fa-eye mr-1"></i> Public Read: <span id="broadcastReadCount">0</span>
+                        </span>
+                    </div>
+                    <p class="text-sm text-red-700">Ye message bhejte hi Public App ke front par lal <strong>heartbeat alert</strong> aur <strong>alarm</strong> bajega.</p>
+                    <textarea id="broadcastInput" rows="4" placeholder="Public ke liye emergency alert message likhein..." class="w-full rounded-xl border-2 border-red-200 px-4 py-2.5 text-base bg-white focus:ring-2 focus:ring-red-500 outline-none whitespace-pre-line"></textarea>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="sendPublicBroadcast()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-xl shadow flex items-center gap-2 transition">
+                            <i class="fa-solid fa-tower-broadcast"></i> Send / Update Alert
+                        </button>
+                        <button onclick="clearPublicBroadcast()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-4 py-2.5 rounded-xl transition">
+                            Clear Alert
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Row -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                    <div class="bg-white rounded-2xl p-5 rgb-line-thick shadow-sm text-center">
+                        <p class="text-sm font-bold text-slate-600 uppercase">Total Alerts</p>
+                        <p id="statTotal" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 rgb-line-thick shadow-sm text-center">
+                        <p class="text-sm font-bold text-red-600 uppercase">Pending</p>
+                        <p id="statPending" class="text-3xl font-extrabold text-red-600 mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-5 rgb-line-thick shadow-sm text-center">
+                        <p class="text-sm font-bold text-emerald-700 uppercase">Action Taken</p>
+                        <p id="statResolved" class="text-3xl font-extrabold text-emerald-600 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Date Range Filter -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 rgb-line-thick shadow-sm space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-filter text-blue-600"></i> Date Range Filter (From - To)
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="text-xs sm:text-sm font-bold text-slate-600">From:</label>
+                            <input type="date" id="filterFromDate" onchange="renderAdminAlerts()" class="rounded-xl border-2 border-slate-300 px-3 py-2 text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                            <label class="text-xs sm:text-sm font-bold text-slate-600">To:</label>
+                            <input type="date" id="filterToDate" onchange="renderAdminAlerts()" class="rounded-xl border-2 border-slate-300 px-3 py-2 text-sm font-medium bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none">
+                            <button type="button" onclick="clearAdminFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-sm transition">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4" id="alertsContainer">
+                    <!-- Alerts dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Success Confirmation Modal -->
+        <div id="successModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl rgb-line-thick max-w-md w-full p-6 sm:p-7 text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h3 id="modalSuccessTitle" class="text-2xl font-bold text-slate-900">Report Successfully Sent!</h3>
+                <p id="modalSuccessSub" class="text-sm sm:text-base text-slate-600">Aapki jankari Kharagpur Town Police ko surakshit roop se bhej di gayi hai.</p>
+
+                <div class="bg-slate-50 border-2 border-dashed border-emerald-400 rounded-xl p-4">
+                    <p id="modalRefLabel" class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-wider">Reference Number</p>
+                    <p id="modalRefNumber" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tracking-wider mt-1">KGP-2026-0000</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                    <button onclick="copyRefNumber()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 rounded-xl transition flex items-center justify-center gap-2">
+                        <i class="fa-regular fa-copy"></i> <span id="modalCopyBtn">Copy Reference No.</span>
+                    </button>
+                    <button onclick="closeSuccessModal()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl transition">
+                        <span id="modalOkBtn">OK / Done</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assign Officer Modal -->
+        <div id="assignModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl rgb-line-thick max-w-md w-full p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield text-blue-600"></i> Officer Duty Assign Karein
+                    </h3>
+                    <button onclick="closeAssignModal()" class="text-slate-400 hover:text-slate-700 text-xl">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <p class="text-sm text-slate-600">30 officers me se kisi ek officer ko is case ki duty dein:</p>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Officer Chunein (30 Officers)</label>
+                    <select id="officerSelect" class="w-full rounded-xl border-2 border-slate-300 px-4 py-3 text-base font-medium bg-slate-50 focus:ring-2 focus:ring-blue-500 outline-none"></select>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button onclick="confirmAssignOfficer()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition">
+                        <i class="fa-solid fa-paper-plane mr-1"></i> Duty Assign Karein
+                    </button>
+                    <button onclick="closeAssignModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-3 rounded-xl transition">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white rgb-line-thick py-5 mt-8">
+        <div class="max-w-5xl mx-auto px-4 text-center text-sm sm:text-base text-slate-600">
+            <p><strong>Kharagpur Town Police Station</strong> • Emergency Helpline: <span class="text-red-600 font-bold text-lg">100 / 112</span></p>
+            <p class="mt-1 text-sm text-slate-500">Demo App: Isme aap ek hi screen me Public Report aur Admin Panel alert sound ke saath test kar sakte hain.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- App State ---
+        const todayIsoDate = new Date().toISOString().slice(0, 10);
+        let reports = [
+            {
+                id: 101,
+                refNo: "KGP-2026-1001",
+                type: "Suspicious Activity",
+                location: "Ward No. 12",
+                landmark: "Purani sabzi mandi ke paas",
+                message: "2 sandigdh vyakti bina number plate ki bike par ghoom rahe hain.",
+                anonymous: true,
+                name: "Anonymous",
+                phone: "Hidden",
+                ip: "103.85.112.45 (Demo)",
+                latLong: "22.3460, 87.2320",
+                date: todayIsoDate,
+                time: "Just now",
+                status: "Pending",
+                assignedOfficer: "",
+                officerReply: ""
+            }
+        ];
+        let nextRefSerial = 1002;
+        let expandedReportIds = {};
+        let capturedIP = "Fetching...";
+        let capturedLatLong = "Not available";
+        let soundEnabled = true;
+        let activeBroadcast = null;
+        let lastPlayedBroadcastVersion = 0;
+        let lastAcceptedBroadcastVersion = 0;
+        let unreadCount = 1;
+        let isAdminLoggedIn = false;
+        let loggedInRole = null;
+        let loggedInOfficerName = null;
+        const ADMIN_ID = "kgppolice";
+        const ADMIN_PW = "123456";
+        let currentAssignReportId = null;
+        let currentLang = 'en';
+
+        // Google Sheet Integration Config
+        const GOOGLE_SHEET_ID = "1BdMwFXXHohDvIoW8s-6o-rL1smFzmS_ZmarjNNozZEw";
+        const GOOGLE_SHEET_WEBHOOK_URL = "";
+        const SHEET_QUEUE_KEY = "kgp_sheet_pending_reports_v1";
+
+        function savePendingSheetReport(reportData) {
+            try {
+                const existing = JSON.parse(localStorage.getItem(SHEET_QUEUE_KEY) || "[]");
+                existing.push({ ...reportData, queuedAt: new Date().toISOString() });
+                localStorage.setItem(SHEET_QUEUE_KEY, JSON.stringify(existing));
+            } catch (e) {
+                console.warn("Queue save failed:", e);
+            }
+        }
+
+        async function sendReportToGoogleSheet(reportData) {
+            if (!GOOGLE_SHEET_WEBHOOK_URL) {
+                savePendingSheetReport(reportData);
+                showToast("Google Sheet Webhook Pending", "Apps Script Web App URL set nahi hai, isliye report local queue me save hui hai.", true);
+                return;
+            }
+            try {
+                await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ sheetId: GOOGLE_SHEET_ID, recordType: "PUBLIC_REPORT", ...reportData })
+                });
+            } catch (err) {
+                savePendingSheetReport(reportData);
+            }
+        }
+
+        async function sendBroadcastToGoogleSheet(broadcastData) {
+            if (!GOOGLE_SHEET_WEBHOOK_URL) {
+                savePendingSheetReport({ recordType: "ADMIN_BROADCAST", ...broadcastData });
+                return;
+            }
+            try {
+                await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ sheetId: GOOGLE_SHEET_ID, recordType: "ADMIN_BROADCAST", ...broadcastData })
+                });
+            } catch (err) {
+                savePendingSheetReport({ recordType: "ADMIN_BROADCAST", ...broadcastData });
+            }
+        }
+
+        // 30 Officers List
+        const officersList = [
+            "SI Rajesh Mondal", "SI Subham Roy", "SI Anirban Das", "SI Priya Ghosh", "SI Bikash Banerjee",
+            "SI Sourav Mukherjee", "SI Amitava Sen", "SI Tanmoy Chatterjee", "SI Debashis Dutta", "SI Rituja Saha",
+            "ASI Sanjay Karmakar", "ASI Manoj Biswas", "ASI Tapas Pal", "ASI Dipak Mahato", "ASI Pradip Jana",
+            "ASI Ashok Halder", "ASI Sujoy Chakraborty", "ASI Kamal Patra", "ASI Rakesh Tiwari", "ASI Nirmal Maity",
+            "Const. Arjun Yadav", "Const. Vikram Singh", "Const. Rahul Sharma", "Const. Suman Dey", "Const. Ravi Prasad",
+            "Const. Mithun Bera", "Const. Ganesh Sahoo", "Const. Santosh Kumar", "Const. Prakash Nayak", "Const. Deepa Barman"
+        ];
+        const officerAccounts = officersList.map((name, idx) => ({ id: `off${idx + 1}`, pw: "1234", name }));
+
+        // Multi-Language Dictionary
+        const i18n = {
+            en: {
+                tabPublic: "Public App", tabAdmin: "Admin Panel", liveBadge: "Live 24x7 Control Room",
+                bannerTitle: "Report Crime Information Instantly", bannerSub: "One message from you can help prevent a major crime in Kharagpur.",
+                installBtn: "Install on Mobile", formTitle: "Report Suspicious Activity / Crime", crimeType: "Crime Type *",
+                crimeLocation: "Kharagpur Ward No. (1 - 30) *", crimeLandmark: "Exact Landmark / Street Name",
+                crimeLandmarkPh: "e.g., Near State Bank, Lane 2...", crimeMessage: "Message / Crime Details *",
+                crimeMessagePh: "What is happening, how many people, any vehicle number...", anonTitle: "Keep my name and number anonymous",
+                anonSub: "Your identity will not be shown to anyone.", reporterNamePh: "Your Name (Optional)",
+                reporterPhonePh: "Mobile Number (Optional)", submitBtn: "Send Alert to Kharagpur Police",
+                modalSuccessTitle: "Report Successfully Sent!", modalSuccessSub: "Your information has been safely sent to Kharagpur Town Police.",
+                modalRefLabel: "Reference Number", modalCopyBtn: "Copy Reference No.", modalOkBtn: "OK / Done"
+            },
+            bn: {
+                tabPublic: "পাবলিক অ্যাপ", tabAdmin: "অ্যাডমিন প্যানেল", liveBadge: "লাইভ ২৪x৭ কন্ট্রোল রুম",
+                bannerTitle: "অপরাধের খবর সাথে সাথে পাঠান", bannerSub: "আপনার একটি মেসেজ খড়গপুর শহরে বড় অপরাধ আটকাতে পারে।",
+                installBtn: "মোবাইলে ইনস্টল করুন", formTitle: "সন্দেহজনক কার্যকলাপ / অপরাধের রিপোর্ট করুন", crimeType: "অপরাধের ধরন *",
+                crimeLocation: "খড়গপুর ওয়ার্ড নং (১ - ৩০) *", crimeLandmark: "সঠিক ল্যান্ডমার্ক / রাস্তার নাম",
+                crimeLandmarkPh: "যেমন: স্টেট ব্যাংকের কাছে, গলি নম্বর ২...", crimeMessage: "মেসেজ / অপরাধের বিবরণ *",
+                crimeMessagePh: "কী হচ্ছে, কতজন লোক আছে, কোনো গাড়ির নম্বর থাকলে লিখুন...", anonTitle: "আমার নাম ও নম্বর গোপন রাখুন (Anonymous)",
+                anonSub: "আপনার পরিচয় কাউকে দেখানো হবে না।", reporterNamePh: "আপনার নাম (ঐচ্ছিক)",
+                reporterPhonePh: "মোবাইল নম্বর (ঐচ্ছিক)", submitBtn: "খড়গপুর পুলিশকে অ্যালার্ট পাঠান",
+                modalSuccessTitle: "রিপোর্ট সফলভাবে পাঠানো হয়েছে!", modalSuccessSub: "আপনার তথ্য খড়গপুর টাউন পুলিশকে নিরাপদে পাঠানো হয়েছে।",
+                modalRefLabel: "রেফারেন্স নম্বর", modalCopyBtn: "নম্বর কপি করুন", modalOkBtn: "ঠিক আছে"
+            },
+            hi: {
+                tabPublic: "पब्लिक ऐप", tabAdmin: "एडमिन पैनल", liveBadge: "लाइव 24x7 कंट्रोल रूम",
+                bannerTitle: "क्राइम की जानकारी तुरंत भेजें", bannerSub: "आपका एक मैसेज खड़गपुर शहर में किसी बड़े अपराध को रोक सकता है।",
+                installBtn: "मोबाइल में इंस्टॉल करें", formTitle: "संदिग्ध गतिविधि / क्राइम की रिपोर्ट करें", crimeType: "क्राइम का प्रकार *",
+                crimeLocation: "खड़गपुर वार्ड नं. (1 - 30) *", crimeLandmark: "सटीक लैंडमार्क / गली का नाम",
+                crimeLandmarkPh: "जैसे: स्टेट बैंक के पास, गली नंबर 2...", crimeMessage: "मैसेज / क्राइम का विवरण *",
+                crimeMessagePh: "क्या हो रहा है, कितने लोग हैं, कोई गाड़ी नंबर हो तो लिखें...", anonTitle: "मेरा नाम और नंबर गुप्त रखें (Anonymous)",
+                anonSub: "आपकी पहचान किसी को नहीं दिखाई जाएगी।", reporterNamePh: "आपका नाम (वैकल्पिक)",
+                reporterPhonePh: "मोबाइल नंबर (वैकल्पिक)", submitBtn: "खड़गपुर पुलिस को अलर्ट भेजें",
+                modalSuccessTitle: "रिपोर्ट सफलतापूर्वक भेजी गई!", modalSuccessSub: "आपकी जानकारी खड़गपुर टाउन पुलिस को सुरक्षित रूप से भेज दी गई है।",
+                modalRefLabel: "रेफरेंस नंबर", modalCopyBtn: "नंबर कॉपी करें", modalOkBtn: "ठीक है"
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = i18n[lang];
+            if (!t) return;
+            const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+            const setPh = (id, text) => { const el = document.getElementById(id); if (el) el.placeholder = text; };
+            setText('lblTabPublic', t.tabPublic); setText('lblTabAdmin', t.tabAdmin); setText('lblLiveBadge', t.liveBadge);
+            setText('lblBannerTitle', t.bannerTitle); setText('lblBannerSub', t.bannerSub); setText('lblInstallBtn', t.installBtn);
+            setText('lblFormTitle', t.formTitle); setText('lblCrimeType', t.crimeType); setText('lblCrimeLocation', t.crimeLocation);
+            setText('lblCrimeLandmark', t.crimeLandmark); setPh('crimeLandmark', t.crimeLandmarkPh);
+            setText('lblCrimeMessage', t.crimeMessage); setPh('crimeMessage', t.crimeMessagePh);
+            setText('lblAnonTitle', t.anonTitle); setText('lblAnonSub', t.anonSub);
+            setPh('reporterName', t.reporterNamePh); setPh('reporterPhone', t.reporterPhonePh);
+            setText('lblSubmitBtn', t.submitBtn); setText('modalSuccessTitle', t.modalSuccessTitle);
+            setText('modalSuccessSub', t.modalSuccessSub); setText('modalRefLabel', t.modalRefLabel);
+            setText('modalCopyBtn', t.modalCopyBtn); setText('modalOkBtn', t.modalOkBtn);
+
+            const activeCls = "px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-900 transition";
+            const inactiveCls = "px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition";
+            document.getElementById('langEn').className = lang === 'en' ? activeCls : inactiveCls;
+            document.getElementById('langBn').className = lang === 'bn' ? activeCls : inactiveCls;
+            document.getElementById('langHi').className = lang === 'hi' ? activeCls : inactiveCls;
+        }
+
+        function generateRefNumber() {
+            return `KGP-${new Date().getFullYear()}-${nextRefSerial++}`;
+        }
+
+        async function fetchClientMetadata() {
+            let ipFetched = false;
+            try {
+                const res = await fetch('https://ipapi.co/json/');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.ip) { capturedIP = data.ip; ipFetched = true; }
+                    if (data.latitude && data.longitude) capturedLatLong = `${Number(data.latitude).toFixed(4)}, ${Number(data.longitude).toFixed(4)} (Approx via IP)`;
+                }
+            } catch (err) {}
+            if (!ipFetched) {
+                try {
+                    const res2 = await fetch('https://api.ipify.org?format=json');
+                    if (res2.ok) { const data2 = await res2.json(); if (data2.ip) { capturedIP = data2.ip; ipFetched = true; } }
+                } catch (err) {}
+            }
+            if (!ipFetched) capturedIP = "Blocked by Browser/Network";
+            if (capturedLatLong === "Not available") capturedLatLong = "22.3460, 87.2320 (Kharagpur Approx)";
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => { capturedLatLong = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)} (GPS Exact)`; },
+                    () => {},
+                    { enableHighAccuracy: true, timeout: 8000 }
+                );
+            }
+        }
+
+        function showSuccessModal(refNo) {
+            document.getElementById('modalRefNumber').textContent = refNo;
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+        function closeSuccessModal() { document.getElementById('successModal').classList.add('hidden'); }
+        function copyRefNumber() {
+            const refNo = document.getElementById('modalRefNumber').textContent;
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(refNo).then(() => showToast("Copied!", `Reference No. ${refNo} copy ho gaya.`));
+            else showToast("Reference No.", refNo);
+        }
+
+        async function playAlertSound() {
+            if (!soundEnabled) return;
+            try {
+                await Tone.start();
+                const synth = new Tone.Synth({ oscillator: { type: "sawtooth" }, envelope: { attack: 0.01, decay: 0.12, sustain: 0.35, release: 0.3 } }).toDestination();
+                const now = Tone.now();
+                synth.triggerAttackRelease("A5", "0.18", now);
+                synth.triggerAttackRelease("E6", "0.22", now + 0.20);
+                synth.triggerAttackRelease("A5", "0.18", now + 0.46);
+                synth.triggerAttackRelease("E6", "0.28", now + 0.68);
+                synth.triggerAttackRelease("A6", "0.32", now + 0.98);
+            } catch (err) {}
+        }
+
+        async function playPublicBroadcastAlarm() {
+            try {
+                await Tone.start();
+                const synth = new Tone.Synth({ oscillator: { type: "sawtooth" }, envelope: { attack: 0.01, decay: 0.08, sustain: 0.25, release: 0.2 } }).toDestination();
+                const now = Tone.now();
+                synth.triggerAttackRelease("F5", "0.15", now);
+                synth.triggerAttackRelease("C6", "0.18", now + 0.18);
+                synth.triggerAttackRelease("F5", "0.15", now + 0.40);
+                synth.triggerAttackRelease("C6", "0.22", now + 0.58);
+            } catch (err) {}
+        }
+
+        function sendPublicBroadcast() {
+            const text = document.getElementById('broadcastInput')?.value.trim() || "";
+            if (!text) { showToast("Alert Khali Hai", "Kripya public ke liye emergency alert message likhein.", true); return; }
+            const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const nextVersion = activeBroadcast ? activeBroadcast.version + 1 : 1;
+            activeBroadcast = { text, time: `Updated: ${timeStr}`, version: nextVersion, readCount: 0 };
+            lastAcceptedBroadcastVersion = 0;
+            updateBroadcastReadCountUI();
+            renderPublicBroadcast();
+            playPublicBroadcastAlarm();
+            sendBroadcastToGoogleSheet({ version: nextVersion, time: timeStr, message: text, sentBy: "PS Head (kgppolice)" });
+            showToast("Alert Broadcasted!", "Public App me heartbeat alert aur alarm bhej diya gaya hai.");
+        }
+
+        function clearPublicBroadcast() {
+            activeBroadcast = null;
+            lastAcceptedBroadcastVersion = 0;
+            document.getElementById('broadcastInput').value = "";
+            updateBroadcastReadCountUI();
+            renderPublicBroadcast();
+            showToast("Alert Cleared", "Public alert banner hata diya gaya hai.");
+        }
+
+        function acceptPublicBroadcast() {
+            if (!activeBroadcast) return;
+            if (lastAcceptedBroadcastVersion < activeBroadcast.version) {
+                lastAcceptedBroadcastVersion = activeBroadcast.version;
+                activeBroadcast.readCount = (activeBroadcast.readCount || 0) + 1;
+                updateBroadcastReadCountUI();
+            }
+            renderPublicBroadcast();
+            showToast("Alert Read", "Aapne PS Head ka emergency alert message dekh liya hai.");
+        }
+
+        function updateBroadcastReadCountUI() {
+            const countEl = document.getElementById('broadcastReadCount');
+            if (countEl) countEl.textContent = activeBroadcast ? (activeBroadcast.readCount || 0) : 0;
+        }
+
+        function renderPublicBroadcast() {
+            const banner = document.getElementById('publicBroadcastBanner');
+            const textEl = document.getElementById('publicBroadcastText');
+            const promptEl = document.getElementById('publicBroadcastPrompt');
+            const acceptBtn = document.getElementById('acceptBroadcastBtn');
+            if (!activeBroadcast) { banner.classList.add('hidden'); return; }
+            const isAccepted = lastAcceptedBroadcastVersion === activeBroadcast.version;
+            textEl.textContent = activeBroadcast.text;
+            document.getElementById('publicBroadcastTime').textContent = activeBroadcast.time;
+            textEl.classList.toggle('hidden', !isAccepted);
+            promptEl.classList.toggle('hidden', isAccepted);
+            acceptBtn.classList.toggle('hidden', isAccepted);
+            banner.classList.remove('hidden');
+            if (lastPlayedBroadcastVersion < activeBroadcast.version) {
+                lastPlayedBroadcastVersion = activeBroadcast.version;
+                playPublicBroadcastAlarm();
+            }
+        }
+
+        function toggleReportForm() {
+            const card = document.getElementById('reportFormCard');
+            const arrow = document.getElementById('reportFormArrow');
+            const isHidden = card.classList.contains('hidden');
+            card.classList.toggle('hidden');
+            if (arrow) arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function toggleQuickLinksDropdown() {
+            const menu = document.getElementById('quickLinksMenu');
+            const arrow = document.getElementById('dropdownArrow');
+            if (!menu) return;
+            const isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden');
+            if (arrow) arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function toggleEmergencyDropdown() {
+            const menu = document.getElementById('emergencyContactsMenu');
+            const arrow = document.getElementById('emergencyDropdownArrow');
+            if (!menu) return;
+            const isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden');
+            if (arrow) arrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function showLocationStatusToast() {
+            showToast("Aapka IP & Lat/Long", `IP: ${capturedIP} | Location: ${capturedLatLong}`);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const mobileBtn = document.getElementById('soundToggleMobile');
+            const desktopBtn = document.getElementById('soundToggleDesktop');
+            if (mobileBtn) mobileBtn.innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high text-green-400"></i> <span>Sound ON</span>' : '<i class="fa-solid fa-volume-xmark text-red-400"></i> <span>Sound OFF</span>';
+            if (desktopBtn) {
+                desktopBtn.innerHTML = soundEnabled ? '<i class="fa-solid fa-volume-high"></i> Sound: ON' : '<i class="fa-solid fa-volume-xmark"></i> Sound: OFF';
+                desktopBtn.className = soundEnabled ? 'bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition' : 'bg-slate-600 hover:bg-slate-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2 transition';
+            }
+        }
+
+        function toggleNightDay() {
+            const isNight = document.body.classList.toggle('night-mode');
+            const btn = document.getElementById('themeToggleBtn');
+            if (btn) btn.innerHTML = isNight ? '<i class="fa-solid fa-sun text-amber-300"></i> <span>Day</span>' : '<i class="fa-solid fa-moon text-amber-300"></i> <span>Night</span>';
+        }
+
+        function dialNumber(num, event) {
+            if (event) event.preventDefault();
+            showToast(`Calling ${num}...`, `Dialer pad open ho raha hai.`);
+            try { window.top.location.href = `tel:${num}`; } catch (err) { window.location.href = `tel:${num}`; }
+        }
+
+        document.getElementById('soundToggleMobile').addEventListener('click', toggleSound);
+
+        function switchView(view) {
+            const publicView = document.getElementById('publicView');
+            const adminView = document.getElementById('adminView');
+            const tabPublic = document.getElementById('tabPublic');
+            const tabAdmin = document.getElementById('tabAdmin');
+            if (view === 'public') {
+                publicView.classList.remove('hidden'); adminView.classList.add('hidden');
+                tabPublic.className = "flex-1 sm:flex-none px-5 py-2.5 rounded-lg text-base font-semibold transition-all bg-blue-600 text-white shadow";
+                tabAdmin.className = "flex-1 sm:flex-none px-5 py-2.5 rounded-lg text-base font-semibold transition-all text-slate-300 hover:text-white flex items-center justify-center gap-2";
+            } else {
+                publicView.classList.add('hidden'); adminView.classList.remove('hidden');
+                tabAdmin.className = "flex-1 sm:flex-none px-5 py-2.5 rounded-lg text-base font-semibold transition-all bg-amber-500 text-slate-900 shadow flex items-center justify-center gap-2";
+                tabPublic.className = "flex-1 sm:flex-none px-5 py-2.5 rounded-lg text-base font-semibold transition-all text-slate-300 hover:text-white";
+                updateAdminAuthUI();
+            }
+        }
+
+        function updateAdminAuthUI() {
+            const loginCard = document.getElementById('adminLoginCard');
+            const dashboard = document.getElementById('adminDashboard');
+            const titleEl = document.getElementById('adminHeaderTitle');
+            const subtitleEl = document.getElementById('adminHeaderSubtitle');
+            if (isAdminLoggedIn) {
+                loginCard.classList.add('hidden'); dashboard.classList.remove('hidden');
+                const broadcastBox = document.getElementById('adminBroadcastBox');
+                if (loggedInRole === 'admin') {
+                    titleEl.innerHTML = '<i class="fa-solid fa-tower-broadcast text-amber-400"></i> Police Control Room (PS Head)';
+                    subtitleEl.textContent = 'Sabhi crime alerts dekhein aur 30 officers ko duty assign karein.';
+                    if (broadcastBox) broadcastBox.classList.remove('hidden');
+                    unreadCount = 0; updateBadge();
+                } else {
+                    titleEl.innerHTML = `<i class="fa-solid fa-user-shield text-emerald-400"></i> ${loggedInOfficerName} (Duty Panel)`;
+                    subtitleEl.textContent = 'Aapko assign ki gayi duty dekhein aur kaam pura karke reply bhejein.';
+                    if (broadcastBox) broadcastBox.classList.add('hidden');
+                }
+                renderAdminAlerts();
+            } else {
+                loginCard.classList.remove('hidden'); dashboard.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('adminLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('adminIdInput').value.trim().toLowerCase();
+            const pwVal = document.getElementById('adminPwInput').value.trim();
+            const errorMsg = document.getElementById('loginErrorMsg');
+            if (idVal === ADMIN_ID && pwVal === ADMIN_PW) {
+                isAdminLoggedIn = true; loggedInRole = 'admin'; loggedInOfficerName = null;
+                errorMsg.classList.add('hidden'); this.reset(); updateAdminAuthUI();
+                showToast("PS Head Login", "Welcome to Kharagpur Town Police Control Room."); return;
+            }
+            const matchedOfficer = officerAccounts.find(o => o.id === idVal && o.pw === pwVal);
+            if (matchedOfficer) {
+                isAdminLoggedIn = true; loggedInRole = 'officer'; loggedInOfficerName = matchedOfficer.name;
+                errorMsg.classList.add('hidden'); this.reset(); updateAdminAuthUI();
+                showToast("Officer Login", `Welcome, ${matchedOfficer.name}!`); return;
+            }
+            errorMsg.classList.remove('hidden');
+        });
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false; loggedInRole = null; loggedInOfficerName = null;
+            updateAdminAuthUI(); showToast("Logged Out", "Panel surakshit roop se lock ho gaya hai.");
+        }
+
+        function updateBadge() {
+            const badge = document.getElementById('unreadBadge');
+            if (unreadCount > 0) { badge.textContent = unreadCount; badge.classList.remove('hidden'); }
+            else badge.classList.add('hidden');
+        }
+
+        function toggleReporterFields() {
+            const isAnon = document.getElementById('isAnonymous').checked;
+            document.getElementById('reporterFields').style.display = isAnon ? 'none' : 'grid';
+        }
+
+        let toastTimer;
+        function showToast(title, message, isAlert = false) {
+            const box = document.getElementById('toastBox');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            box.className = isAlert
+                ? "fixed bottom-5 right-5 z-50 max-w-md w-full bg-slate-900 text-white p-5 rounded-2xl shadow-2xl border-l-4 border-red-500 transition-all"
+                : "fixed bottom-5 right-5 z-50 max-w-md w-full bg-slate-900 text-white p-5 rounded-2xl shadow-2xl border-l-4 border-emerald-500 transition-all";
+            icon.className = isAlert ? "fa-solid fa-bell text-red-400 text-2xl mt-0.5" : "fa-solid fa-circle-check text-emerald-400 text-2xl mt-0.5";
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, 4000);
+        }
+        function hideToast() { document.getElementById('toastBox').classList.add('hidden'); }
+        function showInstallTip() { showToast("Mobile Me Install Karein", "Browser ke menu (⋮) par click karein aur 'Add to Home screen' chunein."); }
+
+        document.getElementById('reportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const type = document.getElementById('crimeType').value;
+            const location = document.getElementById('crimeLocation').value;
+            const landmark = document.getElementById('crimeLandmark').value.trim() || "Not specified";
+            const message = document.getElementById('crimeMessage').value.trim();
+            const isAnon = document.getElementById('isAnonymous').checked;
+            const name = isAnon ? "Anonymous" : (document.getElementById('reporterName').value.trim() || "Citizen");
+            const phone = isAnon ? "Hidden" : (document.getElementById('reporterPhone').value.trim() || "Not provided");
+            const now = new Date();
+            const dateIso = now.toISOString().slice(0, 10);
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const refNo = generateRefNumber();
+
+            const newReport = {
+                id: Date.now(), refNo, type, location, landmark, message,
+                anonymous: isAnon, name, phone, ip: capturedIP, latLong: capturedLatLong,
+                date: dateIso, time: timeStr, status: "Pending", assignedOfficer: "", officerReply: ""
+            };
+            reports.unshift(newReport);
+            unreadCount++;
+            updateBadge();
+            sendReportToGoogleSheet({ refNo, type, location, landmark, message, anonymous: isAnon, name, phone, ip: capturedIP, latLong: capturedLatLong, time: timeStr, status: "Pending" });
+            if (isAdminLoggedIn && loggedInRole === 'admin') playAlertSound();
+            showSuccessModal(refNo);
+            this.reset();
+            toggleReporterFields();
+            if (isAdminLoggedIn) renderAdminAlerts();
+        });
+
+        function openAssignModal(id) {
+            currentAssignReportId = id;
+            document.getElementById('officerSelect').innerHTML = officersList.map(name => `<option value="${name}">${name}</option>`).join('');
+            document.getElementById('assignModal').classList.remove('hidden');
+        }
+        function closeAssignModal() { currentAssignReportId = null; document.getElementById('assignModal').classList.add('hidden'); }
+        function confirmAssignOfficer() {
+            const officer = document.getElementById('officerSelect').value;
+            const report = reports.find(r => r.id === currentAssignReportId);
+            if (report && officer) { report.status = "Assigned"; report.assignedOfficer = officer; renderAdminAlerts(); showToast("Duty Assigned", `${officer} ko is report ki duty de di gayi hai.`); }
+            closeAssignModal();
+        }
+        function submitOfficerReply(id) {
+            const replyText = document.getElementById(`replyInput-${id}`)?.value.trim() || "";
+            if (!replyText) { showToast("Reply Khali Hai", "Kripya duty complete hone ka reply likhein.", true); return; }
+            const report = reports.find(r => r.id === id);
+            if (report) { report.status = "Action Taken"; report.officerReply = replyText; renderAdminAlerts(); showToast("Action Taken", `${report.assignedOfficer || 'Officer'} ka reply save ho gaya hai.`); }
+        }
+        function deleteReport(id) { reports = reports.filter(r => r.id !== id); delete expandedReportIds[id]; renderAdminAlerts(); }
+        function toggleReportZip(id) { expandedReportIds[id] = !expandedReportIds[id]; renderAdminAlerts(); }
+        function clearAdminFilters() {
+            document.getElementById('filterFromDate').value = '';
+            document.getElementById('filterToDate').value = '';
+            renderAdminAlerts();
+        }
+
+        function renderAdminAlerts() {
+            const container = document.getElementById('alertsContainer');
+            const filterFromDate = document.getElementById('filterFromDate')?.value || '';
+            const filterToDate = document.getElementById('filterToDate')?.value || '';
+            let visibleReports = loggedInRole === 'officer' ? reports.filter(r => r.assignedOfficer === loggedInOfficerName) : reports;
+            if (filterFromDate || filterToDate) {
+                visibleReports = visibleReports.filter(r => {
+                    const reportDate = r.date || '';
+                    if (!reportDate) return false;
+                    if (filterFromDate && reportDate < filterFromDate) return false;
+                    if (filterToDate && reportDate > filterToDate) return false;
+                    return true;
+                });
+            }
+            document.getElementById('statTotal').textContent = visibleReports.length;
+            document.getElementById('statPending').textContent = visibleReports.filter(r => r.status === "Pending" || r.status === "Assigned").length;
+            document.getElementById('statResolved').textContent = visibleReports.filter(r => r.status === "Action Taken").length;
+
+            if (visibleReports.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center rgb-line-thick text-slate-400"><i class="fa-solid fa-shield-check text-5xl mb-3 text-emerald-400"></i><p class="font-bold text-lg text-slate-600">${loggedInRole === 'officer' ? 'Aapke liye abhi koi duty assign nahi hai.' : 'Is date range ke liye koi crime alert nahi hai.'}</p></div>`;
+                return;
+            }
+
+            container.innerHTML = visibleReports.map(r => {
+                const isPending = r.status === "Pending", isAssigned = r.status === "Assigned", isResolved = r.status === "Action Taken";
+                const isExpanded = !!expandedReportIds[r.id];
+                let badgeHtml = `<span class="px-3 py-1 rounded-full text-sm font-bold bg-red-100 text-red-700"><i class="fa-solid fa-circle text-[10px] mr-1 animate-pulse"></i> PENDING</span>`;
+                if (isAssigned) badgeHtml = `<span class="px-3 py-1 rounded-full text-sm font-bold bg-blue-100 text-blue-700"><i class="fa-solid fa-user-shield mr-1"></i> ASSIGNED</span>`;
+                else if (isResolved) badgeHtml = `<span class="px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-700"><i class="fa-solid fa-check mr-1"></i> ACTION TAKEN</span>`;
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 rgb-line-thick ${isPending || isAssigned ? 'shadow-md' : 'opacity-90'} transition-all">
+                        <div onclick="toggleReportZip(${r.id})" role="button" tabindex="0" class="cursor-pointer select-none flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                ${badgeHtml}
+                                <span class="bg-slate-900 text-amber-400 px-3 py-1 rounded-full text-xs sm:text-sm font-bold tracking-wide">${r.refNo || 'KGP-REF'}</span>
+                                <span class="bg-slate-100 text-slate-800 px-3 py-1 rounded-full text-sm font-semibold"><i class="fa-solid fa-location-dot text-blue-600 mr-1"></i> ${r.location}</span>
+                                <span class="text-xs sm:text-sm text-slate-500 font-medium"><i class="fa-regular fa-calendar mr-1"></i> ${r.date || todayIsoDate} • <i class="fa-regular fa-clock mr-1"></i> ${r.time}</span>
+                            </div>
+                            <div class="flex items-center gap-2 self-start sm:self-center">
+                                <span class="text-sm font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-lg">${r.type}</span>
+                                <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg flex items-center gap-1">${isExpanded ? 'Hide' : 'Open'} <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i></span>
+                            </div>
+                        </div>
+                        ${isExpanded ? `
+                            <p class="mt-3 text-base sm:text-lg text-slate-900 font-medium bg-slate-50 p-4 rounded-xl border border-slate-100 whitespace-pre-line break-words">"${r.message}"</p>
+                            ${r.assignedOfficer ? `
+                                <div class="mt-3 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-sm sm:text-base space-y-2">
+                                    <p class="font-bold text-blue-900"><i class="fa-solid fa-user-shield mr-1"></i> Assigned Officer: ${r.assignedOfficer}</p>
+                                    ${r.officerReply ? `<p class="text-emerald-800 bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg font-medium whitespace-pre-line break-words"><i class="fa-solid fa-reply mr-1"></i> <strong>Officer Reply:</strong> ${r.officerReply}</p>` : ''}
+                                    ${loggedInRole === 'officer' && !isResolved ? `
+                                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                                            <input type="text" id="replyInput-${r.id}" placeholder="Officer ka duty complete reply likhein..." class="flex-1 rounded-lg border border-blue-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                                            <button onclick="submitOfficerReply(${r.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-sm transition shrink-0"><i class="fa-solid fa-check-double mr-1"></i> Submit Reply & Complete</button>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+                            <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm sm:text-base text-slate-600">
+                                <div class="space-y-1">
+                                    <p><strong class="text-slate-800">Landmark:</strong> ${r.landmark}</p>
+                                    <p><strong class="text-slate-800">Reporter:</strong> ${r.name} • <strong class="text-slate-800">Phone:</strong> ${r.phone}</p>
+                                    ${loggedInRole === 'admin' ? `<p class="text-xs sm:text-sm bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 inline-block mt-1"><i class="fa-solid fa-location-crosshairs text-red-500 mr-1"></i><strong class="text-slate-800">IP:</strong> ${r.ip || 'N/A'} • <strong class="text-slate-800">Lat/Long:</strong> ${r.latLong || 'N/A'}</p>` : ''}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    ${!isResolved && loggedInRole === 'admin' ? `<button onclick="openAssignModal(${r.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 text-sm sm:text-base"><i class="fa-solid fa-user-plus"></i> ${isAssigned ? 'Change Officer' : 'Action Taken / Assign'}</button>` : ''}
+                                    ${loggedInRole === 'admin' ? `<button onclick="deleteReport(${r.id})" class="bg-slate-100 hover:bg-red-100 hover:text-red-600 text-slate-700 font-semibold px-4 py-2.5 rounded-xl transition text-sm sm:text-base"><i class="fa-solid fa-trash"></i></button>` : ''}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.onload = function() {
+            updateBadge();
+            renderAdminAlerts();
+            renderPublicBroadcast();
+            fetchClientMetadata();
+        };
+    </script>
+</body>
+</html>
