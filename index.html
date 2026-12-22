@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,6 +11,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Tone.js for notification sound -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Firebase Realtime Database (Compat SDK for direct browser/APK two-way sync) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <!-- Google Font: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -675,7 +679,7 @@
     <footer class="bg-white rgb-line-thick py-5 mt-8">
         <div class="max-w-5xl mx-auto px-4 text-center text-sm sm:text-base text-slate-600">
             <p><strong>Kharagpur Town Police Station</strong> • Emergency Helpline: <span class="text-red-600 font-bold text-lg">100 / 112</span></p>
-            <p class="mt-1 text-sm text-slate-500">Demo App: Isme aap ek hi screen me Public Report aur Admin Panel alert sound ke saath test kar sakte hain.</p>
+            <p class="mt-1 text-sm text-slate-500">Live Two-Way Sync Enabled: Public reports Admin Head/Officers ke paas aur PS Head broadcast Public ke paas turant jayega.</p>
         </div>
     </footer>
 
@@ -719,6 +723,90 @@
         let currentAssignReportId = null;
         let currentLang = 'en';
 
+        // Firebase Realtime Database Config (Two-way Public <-> Admin Head Sync)
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCzII6oFKDaAY4hHc2Nv-oU_5DJbwVHLBE",
+            authDomain: "kgp-police-alert.firebaseapp.com",
+            databaseURL: "https://kgp-police-alert-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "kgp-police-alert",
+            storageBucket: "kgp-police-alert.firebasestorage.app",
+            messagingSenderId: "444783964971",
+            appId: "1:444783964971:web:fb18007a2a9d3c811b4b6e",
+            measurementId: "G-TY74H7FCL4"
+        };
+        let firebaseDb = null;
+        let knownReportIds = new Set();
+
+        function initRealtimeSync() {
+            if (typeof firebase === "undefined") return;
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(FIREBASE_CONFIG);
+                }
+                firebaseDb = firebase.database();
+
+                // Public -> Admin Head / Officers live reports sync
+                firebaseDb.ref("kgp_reports").on("value", (snap) => {
+                    const val = snap.val();
+                    const list = val ? Object.values(val).sort((a, b) => (b.id || 0) - (a.id || 0)) : [];
+                    let newArrived = 0;
+                    list.forEach((r) => {
+                        if (!knownReportIds.has(r.id)) {
+                            if (knownReportIds.size > 0) newArrived++;
+                            knownReportIds.add(r.id);
+                        }
+                    });
+                    if (list.length > 0) {
+                        reports = list;
+                    }
+                    if (newArrived > 0) {
+                        unreadCount += newArrived;
+                        updateBadge();
+                        if (isAdminLoggedIn && loggedInRole === 'admin') {
+                            playAlertSound();
+                        }
+                        showToast("Naya Crime Alert!", `${newArrived} naya report Control Room me aaya hai.`, true);
+                    }
+                    if (isAdminLoggedIn) {
+                        renderAdminAlerts();
+                    }
+                }, (err) => {
+                    console.warn("Reports sync error:", err);
+                });
+
+                // Admin Head -> Public live emergency broadcast sync
+                firebaseDb.ref("kgp_broadcast").on("value", (snap) => {
+                    const bc = snap.val();
+                    activeBroadcast = bc || null;
+                    updateBroadcastReadCountUI();
+                    renderPublicBroadcast();
+                }, (err) => {
+                    console.warn("Broadcast sync error:", err);
+                });
+            } catch (err) {
+                console.warn("Firebase init error:", err);
+            }
+        }
+
+        function syncReportToCloud(report) {
+            if (!firebaseDb) return;
+            firebaseDb.ref(`kgp_reports/${report.id}`).set(report).catch((e) => console.warn(e));
+        }
+
+        function deleteReportFromCloud(id) {
+            if (!firebaseDb) return;
+            firebaseDb.ref(`kgp_reports/${id}`).remove().catch((e) => console.warn(e));
+        }
+
+        function syncBroadcastToCloud(bc) {
+            if (!firebaseDb) return;
+            if (bc) {
+                firebaseDb.ref("kgp_broadcast").set(bc).catch((e) => console.warn(e));
+            } else {
+                firebaseDb.ref("kgp_broadcast").remove().catch((e) => console.warn(e));
+            }
+        }
+
         // Google Sheet Integration Config
         const GOOGLE_SHEET_ID = "1BdMwFXXHohDvIoW8s-6o-rL1smFzmS_ZmarjNNozZEw";
         const GOOGLE_SHEET_WEBHOOK_URL = "";
@@ -737,7 +825,6 @@
         async function sendReportToGoogleSheet(reportData) {
             if (!GOOGLE_SHEET_WEBHOOK_URL) {
                 savePendingSheetReport(reportData);
-                showToast("Google Sheet Webhook Pending", "Apps Script Web App URL set nahi hai, isliye report local queue me save hui hai.", true);
                 return;
             }
             try {
@@ -816,7 +903,7 @@
                 anonSub: "आपकी पहचान किसी को नहीं दिखाई जाएगी।", reporterNamePh: "आपका नाम (वैकल्पिक)",
                 reporterPhonePh: "मोबाइल नंबर (वैकल्पिक)", submitBtn: "खड़गपुर पुलिस को अलर्ट भेजें",
                 modalSuccessTitle: "रिपोर्ट सफलतापूर्वक भेजी गई!", modalSuccessSub: "आपकी जानकारी खड़गपुर टाउन पुलिस को सुरक्षित रूप से भेज दी गई है।",
-                modalRefLabel: "रेफरेंस नंबर", modalCopyBtn: "नंबर कॉपी करें", modalOkBtn: "ठीक है"
+                modalRefLabel: "रेफरেন্স नंबर", modalCopyBtn: "नंबर कॉपी करें", modalOkBtn: "ठीक है"
             }
         };
 
@@ -919,6 +1006,7 @@
             const nextVersion = activeBroadcast ? activeBroadcast.version + 1 : 1;
             activeBroadcast = { text, time: `Updated: ${timeStr}`, version: nextVersion, readCount: 0 };
             lastAcceptedBroadcastVersion = 0;
+            syncBroadcastToCloud(activeBroadcast);
             updateBroadcastReadCountUI();
             renderPublicBroadcast();
             playPublicBroadcastAlarm();
@@ -929,6 +1017,7 @@
         function clearPublicBroadcast() {
             activeBroadcast = null;
             lastAcceptedBroadcastVersion = 0;
+            syncBroadcastToCloud(null);
             document.getElementById('broadcastInput').value = "";
             updateBroadcastReadCountUI();
             renderPublicBroadcast();
@@ -940,6 +1029,7 @@
             if (lastAcceptedBroadcastVersion < activeBroadcast.version) {
                 lastAcceptedBroadcastVersion = activeBroadcast.version;
                 activeBroadcast.readCount = (activeBroadcast.readCount || 0) + 1;
+                syncBroadcastToCloud(activeBroadcast);
                 updateBroadcastReadCountUI();
             }
             renderPublicBroadcast();
@@ -1137,7 +1227,9 @@
                 anonymous: isAnon, name, phone, ip: capturedIP, latLong: capturedLatLong,
                 date: dateIso, time: timeStr, status: "Pending", assignedOfficer: "", officerReply: ""
             };
+            knownReportIds.add(newReport.id);
             reports.unshift(newReport);
+            syncReportToCloud(newReport);
             unreadCount++;
             updateBadge();
             sendReportToGoogleSheet({ refNo, type, location, landmark, message, anonymous: isAnon, name, phone, ip: capturedIP, latLong: capturedLatLong, time: timeStr, status: "Pending" });
@@ -1157,16 +1249,33 @@
         function confirmAssignOfficer() {
             const officer = document.getElementById('officerSelect').value;
             const report = reports.find(r => r.id === currentAssignReportId);
-            if (report && officer) { report.status = "Assigned"; report.assignedOfficer = officer; renderAdminAlerts(); showToast("Duty Assigned", `${officer} ko is report ki duty de di gayi hai.`); }
+            if (report && officer) {
+                report.status = "Assigned";
+                report.assignedOfficer = officer;
+                syncReportToCloud(report);
+                renderAdminAlerts();
+                showToast("Duty Assigned", `${officer} ko is report ki duty de di gayi hai.`);
+            }
             closeAssignModal();
         }
         function submitOfficerReply(id) {
             const replyText = document.getElementById(`replyInput-${id}`)?.value.trim() || "";
             if (!replyText) { showToast("Reply Khali Hai", "Kripya duty complete hone ka reply likhein.", true); return; }
             const report = reports.find(r => r.id === id);
-            if (report) { report.status = "Action Taken"; report.officerReply = replyText; renderAdminAlerts(); showToast("Action Taken", `${report.assignedOfficer || 'Officer'} ka reply save ho gaya hai.`); }
+            if (report) {
+                report.status = "Action Taken";
+                report.officerReply = replyText;
+                syncReportToCloud(report);
+                renderAdminAlerts();
+                showToast("Action Taken", `${report.assignedOfficer || 'Officer'} ka reply save ho gaya hai.`);
+            }
         }
-        function deleteReport(id) { reports = reports.filter(r => r.id !== id); delete expandedReportIds[id]; renderAdminAlerts(); }
+        function deleteReport(id) {
+            reports = reports.filter(r => r.id !== id);
+            delete expandedReportIds[id];
+            deleteReportFromCloud(id);
+            renderAdminAlerts();
+        }
         function toggleReportZip(id) { expandedReportIds[id] = !expandedReportIds[id]; renderAdminAlerts(); }
         function clearAdminFilters() {
             document.getElementById('filterFromDate').value = '';
@@ -1250,11 +1359,14 @@
         }
 
         window.onload = function() {
+            reports.forEach((r) => knownReportIds.add(r.id));
             updateBadge();
             renderAdminAlerts();
             renderPublicBroadcast();
             fetchClientMetadata();
+            initRealtimeSync();
         };
     </script>
 </body>
 </html>
+```
