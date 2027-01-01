@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Tone.js for notification sound -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-    <!-- Firebase Realtime Database (Compat SDK for direct browser/APK two-way sync) -->
+    <!-- Firebase Realtime Database (Compat SDK for live Admin Head mobile alerts) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <!-- Google Font: Inter -->
@@ -856,6 +856,7 @@
         async function sendReportToGoogleSheet(reportData) {
             if (!GOOGLE_SHEET_WEBHOOK_URL) {
                 savePendingSheetReport(reportData);
+                showToast("Google Sheet Webhook Pending", "Apps Script Web App URL set nahi hai, isliye report local queue me save hui hai.", true);
                 return;
             }
             try {
@@ -1282,12 +1283,7 @@
 
         function openAssignModal(id) {
             currentAssignReportId = id;
-            const report = reports.find(r => r.id === id);
-            const select = document.getElementById('officerSelect');
-            select.innerHTML = officersList.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-            if (report && report.assignedOfficer && officersList.includes(report.assignedOfficer)) {
-                select.value = report.assignedOfficer;
-            }
+            document.getElementById('officerSelect').innerHTML = officersList.map(name => `<option value="${name}">${name}</option>`).join('');
             document.getElementById('assignModal').classList.remove('hidden');
         }
         function closeAssignModal() { currentAssignReportId = null; document.getElementById('assignModal').classList.add('hidden'); }
